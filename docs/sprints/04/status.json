@@ -2165,15 +2165,15 @@
     "next": "Sprint 5 planning (2026-12-11); carry-over in sprint-report.md §14.3"
   },
   "nightly": {
-    "run_date": "2026-12-07",
-    "run_url": "https://github.com/nhuthuynh/racket-analytics/actions/runs/47816317312",
-    "commit": "54f0213b991557b0a108f56e0050d7978d56933f",
+    "run_date": "2026-12-08",
+    "run_url": "https://github.com/nhuthuynh/racket-analytics/actions/runs/48072673745",
+    "commit": "845324e6f35098a56ddd0cab54448b1c13d9df46",
     "oracle": {
       "status": "passed",
       "sequences": 100000,
       "disagreements": 0,
-      "seed": 20261207,
-      "seconds": 43.192,
+      "seed": 20261208,
+      "seconds": 41.687,
       "shortest": null,
       "passed": true,
       "job": "success"
