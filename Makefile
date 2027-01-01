@@ -3,6 +3,10 @@ SHELL := /usr/bin/env bash
 .DEFAULT_GOAL := help
 COMPOSE := docker compose -f infra/compose.yaml
 ENV_FILE := infra/.env
+# Free-space floor (GB) checked before any image build (OPS-DISK-06, docs/ops/disk-and-prune.md):
+# a fresh build of the app images takes about 6 GB on top of the 10 GB run floor.
+BUILD_MIN_FREE_GB ?= 16
+DISK_PRECHECK = RA_MIN_FREE_GB=$(BUILD_MIN_FREE_GB) bash scripts/disk-precheck.sh
 
 .PHONY: help
 help: ## List targets
@@ -17,7 +21,8 @@ $(ENV_FILE):
 env: $(ENV_FILE) ## Create infra/.env from infra/env.example
 
 .PHONY: up
-up: $(ENV_FILE) ## Build and start the full stack, wait until healthy
+up: $(ENV_FILE) ## Build and start the full stack, wait until healthy (disk precheck first)
+	$(DISK_PRECHECK)
 	$(COMPOSE) up -d --build --wait
 
 .PHONY: up-deps
@@ -59,6 +64,14 @@ local-stop: ## Stop and delete both local services
 .PHONY: test-unit
 test-unit: ## Unit suites (same command as the Stop hook)
 	scripts/test-unit.sh
+
+.PHONY: pr-check
+pr-check: ## CI's PR policy, doc, Ruff and unit checks on this branch; run before every push (FAST=1: no unit suites)
+	scripts/pr-check.sh $(if $(FAST),--fast)
+
+.PHONY: hooks
+hooks: ## Use .githooks: pre-push runs scripts/pr-check.sh on s<nn>/* ticket branches
+	git config core.hooksPath .githooks
 
 .PHONY: test-infra
 test-infra: ## Tests for infra, hooks and CI scripts (starts local Postgres and SeaweedFS)
