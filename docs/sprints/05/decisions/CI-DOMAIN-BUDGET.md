@@ -66,3 +66,13 @@ On slow runners the step drops 1.0-1.3 s (about 13%) to 80-82% of the budget; on
 |---|---|---|---|---|
 | 2026-11-12 | principal-engineer, senior-qa-engineer | **Collect once when collection ends, then freeze (PE-235-01).** With the collector off during collection, collection's own cyclic garbage was frozen with the live objects: never collected and never finalized, so pytest's unraisable-exception check could not report a finalizer or `ResourceWarning` among it | Probe (unfreeze, collect, freeze at each worker's first test): 21,895 garbage objects frozen per domain worker at `d21558f`, 20 with the fix, on every worker in 2 runs each. One `gc.collect()` at the end of collection: 0.05 s per worker. Local A/B, 4 alternating runs each at load ≈ 4-5: CPU 17.3-17.9 s → 17.2-18.1 s, wall within the host's noise | The speed-up comes from not re-scanning the ~200,000 live objects; collecting the garbage once before the freeze keeps that and hides nothing from the exit-time checks |
 | 2026-11-12 | senior-qa-engineer | **The probe scenario checks it (new step "no garbage that start-up or collection left behind is among the frozen objects", fewer than 1,000 per worker) and reads the pass count without an upper bound (QA-235-01, QA-235-02).** `1[0-9]{3} passed` would have failed once the domain suite reached 2,000 tests (1,861 today) | Red on `d21558f`: `assert 21895 < 1000`; green with the fix | A fixed digit count is a time bomb; the floor of 1,000 still proves the whole suite ran |
+
+## Cost per PR (ADR 0056 decision 1)
+
+| Round | wall_time_min | total_cost_usd | Note |
+|---|---|---|---|
+| Author build | not measured | not measured | cost was not captured on 2026-11-12 |
+| Review round 1 (PE, QA) | not measured | not measured | verdicts at `d21558f` |
+| Fix round 1 | not measured | not measured | PE-235-01, QA-235-01, QA-235-02 |
+| Review round 2 and independent re-review | not measured | not measured | verdicts at `a165c0d` |
+| Refresh with `origin/main` (2027-01-01) | not measured | not measured | merge and this table; added because PRC-11.3 arrived after the PR was opened |
